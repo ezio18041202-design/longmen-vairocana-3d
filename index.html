@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龙门石窟 · 奉先寺卢舍那大佛 1:1 数字实景游览</title>
+  <style>
+    :root {
+      --bg: #0c0b09;
+      --panel: rgba(18, 16, 13, 0.78);
+      --border: rgba(212, 172, 104, 0.28);
+      --gold: #d9b166;
+      --gold-soft: #f0d79e;
+      --cinnabar: #b9442e;
+      --text: #f3ede2;
+      --muted: #b2a898;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", system-ui, sans-serif; }
+    #canvas-container { position: fixed; inset: 0; }
+
+    /* Loading curtain */
+    #loader {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #241e17 0%, #0d0c0a 75%);
+      transition: opacity 0.65s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-title { font-size: 28px; letter-spacing: 8px; color: var(--gold-soft); font-weight: 600; margin-bottom: 10px; }
+    .loader-sub { font-size: 13px; letter-spacing: 2px; color: var(--muted); margin-bottom: 26px; }
+    .loader-bar-wrap { width: 280px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cinnabar), var(--gold)); transition: width 0.2s ease; }
+    #loader-pct { margin-top: 10px; font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+
+    /* Header badge */
+    .header-card {
+      position: fixed; top: 18px; left: 18px; z-index: 20;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 18px; backdrop-filter: blur(14px); max-width: 360px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .header-kicker { font-size: 11px; letter-spacing: 2.5px; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; }
+    .header-title { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #fff7e6; }
+    .header-meta { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 99px;
+      background: rgba(217,177,102,0.12); border: 1px solid rgba(217,177,102,0.3); color: var(--gold-soft);
+    }
+
+    /* Right control panel */
+    .ctrl-panel {
+      position: fixed; top: 18px; right: 18px; z-index: 20; width: 292px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; backdrop-filter: blur(14px); max-height: calc(100vh - 120px); overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .ctrl-section { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .ctrl-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .ctrl-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--gold-soft); margin-bottom: 7px; letter-spacing: 0.6px; }
+    .ctrl-val { font-size: 11px; color: var(--muted); font-weight: 400; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(217,177,102,0.22);
+      color: var(--text); font-size: 12px; padding: 7px 9px; border-radius: 8px;
+      cursor: pointer; transition: all 0.18s ease; text-align: center;
+    }
+    .btn:hover { background: rgba(217,177,102,0.18); border-color: var(--gold); }
+    .btn.active { background: linear-gradient(135deg, rgba(185,68,46,0.75), rgba(217,177,102,0.55)); border-color: var(--gold-soft); color: #fff; font-weight: 600; }
+
+    /* Bottom guided tour dock */
+    .tour-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 99px;
+      backdrop-filter: blur(14px); max-width: calc(100vw - 28px); overflow-x: auto;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .tour-btn {
+      white-space: nowrap; background: transparent; border: 1px solid transparent;
+      color: var(--muted); font-size: 12px; padding: 6px 12px; border-radius: 99px; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tour-btn:hover { color: var(--gold-soft); background: rgba(255,255,255,0.06); }
+    .tour-btn.active { color: #16120c; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); font-weight: 700; }
+
+    /* Story annotation card */
+    .story-card {
+      position: fixed; bottom: 72px; left: 18px; z-index: 20; max-width: 360px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 16px; backdrop-filter: blur(14px);
+    }
+    .story-title { font-size: 14px; font-weight: 700; color: var(--gold-soft); margin-bottom: 5px; }
+    .story-desc { font-size: 12px; color: #ddd3c3; line-height: 1.6; }
+
+    /* Blueprint modal */
+    #blueprint-modal {
+      position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center;
+      background: rgba(5, 8, 14, 0.88); backdrop-filter: blur(8px); padding: 24px;
+    }
+    #blueprint-modal.open { display: flex; }
+    .modal-inner {
+      background: #0d1a2e; border: 1px solid rgba(112,214,255,0.4); border-radius: 14px;
+      max-width: 1120px; width: 100%; padding: 16px; position: relative;
+    }
+    .modal-inner img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { font-size: 15px; color: #cfe9ff; }
+    .modal-links { display: flex; gap: 10px; align-items: center; }
+    .modal-links a { color: #70d6ff; font-size: 12px; text-decoration: none; border: 1px solid rgba(112,214,255,0.35); padding: 4px 10px; border-radius: 6px; }
+    .modal-links a:hover { background: rgba(112,214,255,0.16); }
+
+    .walk-hint {
+      position: fixed; bottom: 72px; right: 18px; z-index: 20; display: none;
+      background: rgba(185,68,46,0.85); color: #fff; font-size: 12px; padding: 8px 12px; border-radius: 10px;
+    }
+    @media (max-width: 820px) {
+      .ctrl-panel { width: 230px; top: auto; bottom: 68px; right: 10px; max-height: 44vh; }
+      .story-card { display: none; }
+      .header-card { max-width: calc(100vw - 24px); padding: 10px 14px; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-title">奉先寺 · 卢舍那大佛</div>
+    <div class="loader-sub">LONGMEN GROTTOES · 672–675 CE · 1:1 CAD & BLENDER DIGITAL RESTORATION</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div id="loader-pct">正在载入 1:1 三维石窟模型...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="header-card">
+    <div class="header-kicker">龙门石窟 · 奉先寺（大卢舍那像龛）</div>
+    <div class="header-title">卢舍那大佛 1:1 交互式游览</div>
+    <div class="header-meta">
+      唐咸亨三年至上元二年（672–675 年）凿成 · Build123d OpenCASCADE 参数化 CAD 与 Blender 5.3 联合复原建模
+    </div>
+    <div class="badge-row">
+      <span class="badge">通高 17.14 m</span>
+      <span class="badge">头高 4.00 m</span>
+      <span class="badge">耳长 1.90 m</span>
+      <span class="badge">奉先寺 34×38.7 m</span>
+    </div>
+  </div>
+
+  <div class="ctrl-panel">
+    <div class="ctrl-section">
+      <div class="ctrl-label">
+        <span>历史复原 · 千年沧桑</span>
+        <span class="ctrl-val" id="era-label">2026 现存原貌</span>
+      </div>
+      <input type="range" id="era-slider" min="0" max="100" value="0" />
+      <div class="btn-grid" style="margin-top:8px;">
+        <button class="btn active" id="btn-present-arms">现存断臂原貌</button>
+        <button class="btn" id="btn-tang-arms">盛唐补全佛手</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">
+        <span>伊水天光时段</span>
+        <span class="ctrl-val" id="sun-label">龙门晨曦 (08:30)</span>
+      </div>
+      <input type="range" id="sun-slider" min="0" max="100" value="22" />
+      <div class="btn-grid" style="margin-top:8px;">
+        <button class="btn active" data-preset-light="dawn">伊河晨曦</button>
+        <button class="btn" data-preset-light="noon">盛唐正午</button>
+        <button class="btn" data-preset-light="sunset">龙门夕照</button>
+        <button class="btn" data-preset-light="night">夜间石窟</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label"><span>游览模式与 CAD 工程检视</span></div>
+      <div class="btn-grid">
+        <button class="btn active" id="btn-mode-orbit">全景环绕</button>
+        <button class="btn" id="btn-mode-walk">1.75m 漫游</button>
+        <button class="btn active" id="btn-ruler">1:1 测绘标尺</button>
+        <button class="btn active" id="btn-visitor">1.75m 人形参照</button>
+        <button class="btn" id="btn-wireframe">CAD 网格透视</button>
+        <button class="btn" id="btn-blueprint">查看 CAD 蓝图</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="story-card">
+    <div class="story-title" id="story-title">1. 奉先寺全景 · 石阶仰望</div>
+    <div class="story-desc" id="story-desc">
+      站在奉先寺东向石阶平台以 1.75 米真实人眼视角仰望：通高 17.14 米的卢舍那大佛居于 34 米宽露天崖龛正中，微垂双目俯视芸芸众生，呈现盛唐皇家造像独有的磅礴与慈悲。
+    </div>
+  </div>
+
+  <div class="walk-hint" id="walk-hint">WASD / 方向键漫步奉先寺 · 鼠标拖拽环顾四周（视角锁定 1.75 m）</div>
+
+  <div class="tour-dock" id="tour-dock"></div>
+
+  <div id="blueprint-modal">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h3>龙门石窟奉先寺 1:1 参数化 CAD 测绘蓝图（OpenCASCADE .STEP / .DXF）</h3>
+        <div class="modal-links">
+          <a href="./cad/exports/longmen_fengxian_architecture_1to1.step" download>下载 .STEP</a>
+          <a href="./cad/exports/fengxian_temple_blueprint_1to1.dxf" download>下载 .DXF</a>
+          <button class="btn" id="btn-close-modal" style="padding:4px 12px;">关闭</button>
+        </div>
+      </div>
+      <img src="./cad/exports/fengxian_temple_blueprint_1to1.png" alt="1:1 CAD Survey Blueprint" />
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // NOTE: glTF Y-Up coordinate mapping from Blender Z-Up:
+    //   Blender (X, Y, Z) -> Three.js (X, Z, -Y)
+    //   So in Three.js:
+    //     +X = North, -X = South
+    //     +Y = Up (0 = courtyard floor, 4.24 = lotus throne, 13.14 = chin, 17.14 = ushnisha top)
+    //     -Z = East (front facing visitor & Yi River!), +Z = West (into West Cliff!)
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9cb9d9);
+    scene.fog = new THREE.FogExp2(0x9cb9d9, 0.0055);
+
+    // Subtle studio-outdoor IBL for realistic gold-leaf & limestone grazing highlights
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.42;
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.15, 450);
+    camera.position.set(0, 2.2, -23.5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 85;
+    controls.minDistance = 2.2;
+    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.target.set(0, 10.2, -0.8);
+
+    // Lighting rig (Yi River East-facing physical sun!)
+    const hemiLight = new THREE.HemisphereLight(0xdcebff, 0x4d453b, 0.65);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffe6c2, 2.75);
+    sunLight.position.set(-22, 28, -32);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 110;
+    const d = 28;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0006;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0x9ec0f0, 0.55);
+    fillLight.position.set(24, 16, -24);
+    scene.add(fillLight);
+
+    // Night archaeological architectural floodlights (active in Night mode!)
+    const nightSpotMain = new THREE.SpotLight(0xffcb82, 0, 65, Math.PI * 0.28, 0.6, 1.2);
+    nightSpotMain.position.set(0, 2.5, -18.5);
+    nightSpotMain.target.position.set(0, 11.5, -0.8);
+    scene.add(nightSpotMain, nightSpotMain.target);
+
+    const nightSpotL = new THREE.PointLight(0xffb463, 0, 35, 1.5);
+    nightSpotL.position.set(-10, 4.5, -9);
+    const nightSpotR = new THREE.PointLight(0xffb463, 0, 35, 1.5);
+    nightSpotR.position.set(10, 4.5, -9);
+    scene.add(nightSpotL, nightSpotR);
+
+    // =========================================================================
+    // 1:1 ARCHAEOLOGICAL SCALE RULER OVERLAY (17.14 m / 4.00 m / 1.90 m)
+    // =========================================================================
+    const rulerGroup = new THREE.Group();
+    function makeTextSprite(text, color = '#ffd88a') {
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 96;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 14, 12, 0.80)';
+      ctx.strokeStyle = 'rgba(217, 177, 102, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(8, 12, 496, 72, 16);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = 'bold 34px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 49);
+      const tex = new THREE.CanvasTexture(cv);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(5.4, 1.0, 1);
+      return sp;
+    }
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.82 });
+    const vPts = [new THREE.Vector3(-6.4, 0, -4.2), new THREE.Vector3(-6.4, 17.14, -4.2)];
+    rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(vPts), lineMat));
+    [
+      [17.14, '通高 17.14 m (肉髻顶)'],
+      [13.14, '头高 4.00 m · 耳长 1.90 m'],
+      [4.24,  '八角束腰仰覆莲座 4.24 m'],
+      [0.05,  '奉先寺平台基准 0.00 m'],
+    ].forEach(([h, lbl]) => {
+      const tick = [new THREE.Vector3(-6.9, h, -4.2), new THREE.Vector3(-5.6, h, -4.2)];
+      rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tick), lineMat));
+      const sp = makeTextSprite(lbl);
+      sp.position.set(-9.7, h, -4.2);
+      rulerGroup.add(sp);
+    });
+    scene.add(rulerGroup);
+
+    // =========================================================================
+    // CURATED GUIDED TOUR VIEWPOINTS (Three.js Y-Up, -Z = East Front)
+    // =========================================================================
+    const TOUR_STOPS = [
+      {
+        label: '1. 石阶仰望',
+        title: '1. 奉先寺全景 · 石阶仰望',
+        desc: '以 1.75 m 真实人眼视角从奉先寺石阶平台仰望：通高 17.14 m 的卢舍那大佛居中而坐，微垂双目俯视众生，两侧弟子、菩萨、天王与力士呈马蹄形环列，尽显大唐气象。',
+        pos: [0.0, 2.2, -23.5], target: [0.0, 10.4, -0.8],
+      },
+      {
+        label: '2. 庄严法相',
+        title: '2. 主尊庄严法相 · “东方蒙娜丽莎”',
+        desc: '卢舍那大佛头高精确 4.00 m，面相丰颐圆润、弯眉如月、直鼻丰唇、嘴角微扬含笑，头部略微前倾约 5.5° 以契合地上仰视透视，展现慈悲与智慧兼融的盛唐美学巅峰。',
+        pos: [1.8, 15.0, -9.2], target: [0.0, 14.9, -0.8],
+      },
+      {
+        label: '3. 高髻垂耳',
+        title: '3. 水波高髻与 1.90 m 垂耳',
+        desc: '有别于常规小螺发，卢舍那大佛采用流畅起伏的波状水纹高发髻盘绕肉髻；双耳长达 1.90 m，耳轮、耳甲腔与丰厚垂耳比例典雅。',
+        pos: [6.4, 15.4, -6.2], target: [0.0, 14.9, -0.8],
+      },
+      {
+        label: '4. 袈裟衣纹',
+        title: '4. 通肩袈裟与流水阶梯衣纹',
+        desc: '大佛身着通肩大衣，胸前衣纹呈同心抛物线状阶梯式层层下垂，流畅贴体；敞口领内隐约露出斜领僧祇支与胸前系带结，展现初唐“曹衣出水”般的厚重体积感。',
+        pos: [-3.2, 10.2, -11.8], target: [0.0, 9.6, -0.8],
+      },
+      {
+        label: '5. 八角莲座',
+        title: '5. 八角束腰须弥座与仰覆莲座（CAD 精确构建）',
+        desc: '以 Build123d OpenCASCADE 参数化 B-Rep 1:1 建模：4.24 m 高八角束腰须弥座配角柱与浮雕龛框，上方环列双层共 40 瓣饱满盛唐仰莲瓣，稳托结跏趺坐双膝。',
+        pos: [7.8, 4.4, -14.8], target: [0.0, 3.0, -0.8],
+      },
+      {
+        label: '6. 火焰背光',
+        title: '6. 莲瓣头光、七化佛与火焰纹背光',
+        desc: '大佛身后高逾 19.6 m 的巨大背光浮雕于西壁岩面：内圈 24 瓣放射莲花头光、联珠忍冬纹带、七尊浮雕化佛及 54 道跃动升腾的盛唐火焰纹，象征佛光普照十方。',
+        pos: [-8.5, 14.8, -14.5], target: [0.0, 13.6, 1.8],
+      },
+      {
+        label: '7. 九尊群像',
+        title: '7. 奉先寺九尊群像与“九间房”梁孔遗迹',
+        desc: '高空俯瞰 34 m × 38.7 m 露天摩崖大龛：主尊居中，两侧迦叶、阿难（10.65 m）、文殊、普贤菩萨（13.30 m）、托塔多闻天王（10.50 m）与金刚力士（10.30 m）依次排开，崖壁上方保留唐代“九间房”木构窟檐梁孔。',
+        pos: [-20.5, 17.5, -31.0], target: [0.5, 8.2, -3.5],
+      },
+      {
+        label: '8. 东坡石阶',
+        title: '8. 伊水东向大石阶与全景鸟瞰',
+        desc: '奉先寺依龙门西山开凿、面朝东侧伊河。沿着 24 级宽阔石阶拾级而上，主尊大佛自平台边缘徐徐升起，营造出震撼人心的唐代皇家寺院空间仪式感。',
+        pos: [16.5, 14.0, -44.0], target: [0.0, 7.0, -6.0],
+      },
+    ];
+
+    const tourDock = document.getElementById('tour-dock');
+    let animFlight = null;
+    function flyToStop(idx) {
+      const s = TOUR_STOPS[idx];
+      setWalkMode(false);
+      document.querySelectorAll('.tour-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('story-title').textContent = s.title;
+      document.getElementById('story-desc').textContent = s.desc;
+      animFlight = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...s.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...s.target),
+        t: 0,
+      };
+    }
+    TOUR_STOPS.forEach((s, idx) => {
+      const b = document.createElement('button');
+      b.className = 'tour-btn' + (idx === 0 ? ' active' : '');
+      b.textContent = s.label;
+      b.onclick = () => flyToStop(idx);
+      tourDock.appendChild(b);
+    });
+
+    // =========================================================================
+    // LOAD 1:1 GLB + REAL-TIME TANG 675 CE POLYCHROME CROSSFADE SHADER!
+    // =========================================================================
+    const sceneRefs = {
+      heroMeshes: [],
+      presentArms: [],
+      tangArms: [],
+      eyeballs: [],
+      pedestalMeshes: [],
+      mandorlaMeshes: [],
+      visitorMesh: null,
+      allMeshes: [],
+    };
+
+    const texLoader = new THREE.TextureLoader();
+    const tangAtlasTex = texLoader.load('./assets/tex_vairocana_tang675_2k.jpg');
+    tangAtlasTex.colorSpace = THREE.SRGBColorSpace;
+    tangAtlasTex.flipY = false;
+
+    const eraUniform = { value: 0.0 }; // 0 = 2026 Weathered Stone, 1 = 675 CE Tang Polychrome/Gold!
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(
+      './assets/longmen_fengxian_1to1.glb',
+      (gltf) => {
+        const root = gltf.scene;
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          sceneRefs.allMeshes.push(obj);
+          const nm = obj.name || '';
+
+          if (/Vairocana_(Head_Neck|Ear_|Torso_Kasaya|Padmasana_Legs)/.test(nm)) {
+            sceneRefs.heroMeshes.push(obj);
+            const mat = obj.material.clone();
+            mat.userData.eraUniform = eraUniform;
+            // Inject GPU real-time crossfade between 2026 Weathered Limestone & 675 CE Tang Gold-Polychrome!
+            mat.onBeforeCompile = (shader) => {
+              shader.uniforms.uTangMap = { value: tangAtlasTex };
+              shader.uniforms.uEraBlend = eraUniform;
+              shader.fragmentShader =
+                `uniform sampler2D uTangMap;\nuniform float uEraBlend;\n` +
+                shader.fragmentShader.replace(
+                  '#include <map_fragment>',
+                  `#include <map_fragment>
+                   #ifdef USE_MAP
+                     vec4 tangCol = texture2D(uTangMap, vMapUv);
+                     diffuseColor.rgb = mix(diffuseColor.rgb, tangCol.rgb * 1.15, uEraBlend);
+                   #endif`
+                );
+            };
+            obj.material = mat;
+          } else if (nm.includes('Present_ArmStub')) {
+            sceneRefs.presentArms.push(obj);
+          } else if (nm.includes('Tang_Restored')) {
+            obj.visible = false;
+            obj.material = obj.material.clone();
+            sceneRefs.tangArms.push(obj);
+          } else if (nm.includes('Eyeball')) {
+            obj.material = obj.material.clone();
+            sceneRefs.eyeballs.push(obj);
+          } else if (nm.includes('Pedestal')) {
+            obj.material = obj.material.clone();
+            sceneRefs.pedestalMeshes.push(obj);
+          } else if (nm.includes('Mandorla')) {
+            obj.material = obj.material.clone();
+            sceneRefs.mandorlaMeshes.push(obj);
+          } else if (nm.includes('Visitor')) {
+            sceneRefs.visitorMesh = obj;
+          }
+        });
+        scene.add(root);
+        applyEraBlend(0);
+        document.getElementById('loader').classList.add('hidden');
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+          document.getElementById('loader-bar').style.width = pct + '%';
+          document.getElementById('loader-pct').textContent = `正在载入 1:1 奉先寺模型 ${pct}%`;
+        }
+      },
+      (err) => {
+        console.error(err);
+        document.getElementById('loader-pct').textContent = '模型加载失败，请通过 HTTP 服务器访问页面。';
+      }
+    );
+
+    // =========================================================================
+    // INTERACTIVE CONTROLS: ERA CROSSFADE, ARMS, SUNLIGHT, WALKTHROUGH, CAD
+    // =========================================================================
+    const colStoneEye = new THREE.Color(0x6e675d);
+    const colGlazedEye = new THREE.Color(0x0c3826);
+    const colWhite = new THREE.Color(0xffffff);
+    const colTangLotus = new THREE.Color(0xd99b7c);
+    const colTangMandorla = new THREE.Color(0xe6be78);
+    const colTangGold = new THREE.Color(0xe5b864);
+
+    function applyEraBlend(pct) {
+      const f = pct / 100;
+      eraUniform.value = f;
+      const lbl = document.getElementById('era-label');
+      lbl.textContent = f < 0.08 ? '2026 现存原貌' : (f > 0.92 ? '675 CE 盛唐彩绘贴金' : `历史复原混合 ${Math.round(pct)}%`);
+
+      sceneRefs.heroMeshes.forEach((m) => {
+        m.material.metalness = 0.02 + 0.34 * f;
+        m.material.roughness = 0.80 - 0.32 * f;
+      });
+      sceneRefs.eyeballs.forEach((m) => {
+        m.material.color.lerpColors(colStoneEye, colGlazedEye, f);
+        m.material.roughness = 0.78 - 0.70 * f;
+      });
+      sceneRefs.pedestalMeshes.forEach((m) => {
+        m.material.color.lerpColors(colWhite, colTangLotus, f);
+        m.material.metalness = 0.24 * f;
+        m.material.roughness = 0.82 - 0.26 * f;
+      });
+      sceneRefs.mandorlaMeshes.forEach((m) => {
+        m.material.color.lerpColors(colWhite, colTangMandorla, f);
+        m.material.metalness = 0.38 * f;
+        m.material.roughness = 0.82 - 0.32 * f;
+      });
+      sceneRefs.tangArms.forEach((m) => {
+        m.material.color.lerpColors(colWhite, colTangGold, f);
+        m.material.metalness = 0.62 * f;
+        m.material.roughness = 0.72 - 0.36 * f;
+      });
+    }
+
+    const eraSlider = document.getElementById('era-slider');
+    eraSlider.addEventListener('input', (e) => applyEraBlend(Number(e.target.value)));
+
+    function setTangArms(showTang) {
+      sceneRefs.presentArms.forEach((o) => { o.visible = !showTang; });
+      sceneRefs.tangArms.forEach((o) => { o.visible = showTang; });
+      document.getElementById('btn-present-arms').classList.toggle('active', !showTang);
+      document.getElementById('btn-tang-arms').classList.toggle('active', showTang);
+    }
+    document.getElementById('btn-present-arms').onclick = () => setTangArms(false);
+    document.getElementById('btn-tang-arms').onclick = () => {
+      setTangArms(true);
+      if (Number(eraSlider.value) < 30) {
+        eraSlider.value = 100;
+        applyEraBlend(100);
+      }
+    };
+
+    // Time-of-day physical lighting (East-facing Longmen cliff!)
+    function applySunTime(v) {
+      const f = v / 100;
+      const sunLabel = document.getElementById('sun-label');
+      let skyHex = 0x9cb9d9, sunHex = 0xffe4bc, sunInt = 2.8, hemiInt = 0.65, nightInt = 0;
+      if (f < 0.78) {
+        // Dawn (0) -> Noon (0.38) -> Sunset (0.76)
+        const tDay = f / 0.78;
+        const elev = Math.sin(tDay * Math.PI) * 58 + 14;
+        const az = -55 + tDay * 110;
+        const r = 46;
+        const er = THREE.MathUtils.degToRad(elev);
+        const ar = THREE.MathUtils.degToRad(az);
+        sunLight.position.set(r * Math.cos(er) * Math.sin(ar), r * Math.sin(er), -r * Math.cos(er) * Math.cos(ar));
+        if (tDay < 0.30) {
+          sunLabel.textContent = '伊河晨曦 (08:00)';
+          skyHex = 0x9eb8d6; sunHex = 0xffd79e; sunInt = 2.9; hemiInt = 0.65;
+        } else if (tDay < 0.68) {
+          sunLabel.textContent = '盛唐正午 (12:30)';
+          skyHex = 0x7fb2e6; sunHex = 0xfff8eb; sunInt = 3.1; hemiInt = 0.85;
+        } else {
+          sunLabel.textContent = '龙门夕照 (17:45)';
+          skyHex = 0x8f6b64; sunHex = 0xff9a52; sunInt = 2.5; hemiInt = 0.45;
+        }
+      } else {
+        sunLabel.textContent = '夜间石窟实景照明';
+        skyHex = 0x0b101c; sunHex = 0x4b6899; sunInt = 0.35; hemiInt = 0.16; nightInt = 115;
+        sunLight.position.set(18, 26, -24);
+      }
+      scene.background.setHex(skyHex);
+      scene.fog.color.setHex(skyHex);
+      sunLight.color.setHex(sunHex);
+      sunLight.intensity = sunInt;
+      hemiLight.intensity = hemiInt;
+      nightSpotMain.intensity = nightInt * 3.8;
+      nightSpotL.intensity = nightInt * 0.75;
+      nightSpotR.intensity = nightInt * 0.75;
+    }
+    const sunSlider = document.getElementById('sun-slider');
+    sunSlider.addEventListener('input', (e) => applySunTime(Number(e.target.value)));
+    const lightPresetMap = { dawn: 18, noon: 42, sunset: 70, night: 95 };
+    document.querySelectorAll('[data-preset-light]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-preset-light]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const val = lightPresetMap[btn.dataset.presetLight];
+        sunSlider.value = val;
+        applySunTime(val);
+      };
+    });
+    applySunTime(22);
+
+    // First-person 1.75 m human-scale walkthrough mode
+    let walkMode = false;
+    const keys = {};
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    function setWalkMode(enabled) {
+      walkMode = enabled;
+      document.getElementById('btn-mode-orbit').classList.toggle('active', !enabled);
+      document.getElementById('btn-mode-walk').classList.toggle('active', enabled);
+      document.getElementById('walk-hint').style.display = enabled ? 'block' : 'none';
+      if (enabled) {
+        animFlight = null;
+        camera.position.set(0, 1.75, -18.0);
+        controls.target.set(0, 4.2, -5.0);
+      }
+    }
+    document.getElementById('btn-mode-orbit').onclick = () => setWalkMode(false);
+    document.getElementById('btn-mode-walk').onclick = () => setWalkMode(true);
+
+    // Overlays & CAD Blueprint Modal
+    document.getElementById('btn-ruler').onclick = (e) => {
+      rulerGroup.visible = !rulerGroup.visible;
+      e.target.classList.toggle('active', rulerGroup.visible);
+    };
+    document.getElementById('btn-visitor').onclick = (e) => {
+      if (!sceneRefs.visitorMesh) return;
+      sceneRefs.visitorMesh.visible = !sceneRefs.visitorMesh.visible;
+      e.target.classList.toggle('active', sceneRefs.visitorMesh.visible);
+    };
+    let wireOn = false;
+    document.getElementById('btn-wireframe').onclick = (e) => {
+      wireOn = !wireOn;
+      e.target.classList.toggle('active', wireOn);
+      sceneRefs.allMeshes.forEach((m) => { if (m.material) m.material.wireframe = wireOn; });
+    };
+    const modal = document.getElementById('blueprint-modal');
+    document.getElementById('btn-blueprint').onclick = () => modal.classList.add('open');
+    document.getElementById('btn-close-modal').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+    // Resize & Animation Loop
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const fwd = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (animFlight) {
+        animFlight.t = Math.min(1, animFlight.t + dt * 1.15);
+        const e = animFlight.t < 0.5
+          ? 4 * animFlight.t * animFlight.t * animFlight.t
+          : 1 - Math.pow(-2 * animFlight.t + 2, 3) / 2;
+        camera.position.lerpVectors(animFlight.startPos, animFlight.endPos, e);
+        controls.target.lerpVectors(animFlight.startTarget, animFlight.endTarget, e);
+        if (animFlight.t >= 1) animFlight = null;
+      }
+
+      if (walkMode) {
+        const speed = 7.5 * dt;
+        camera.getWorldDirection(fwd);
+        fwd.y = 0; fwd.normalize();
+        right.crossVectors(fwd, THREE.Object3D.DEFAULT_UP).normalize();
+        const delta = new THREE.Vector3();
+        if (keys.KeyW || keys.ArrowUp) delta.addScaledVector(fwd, speed);
+        if (keys.KeyS || keys.ArrowDown) delta.addScaledVector(fwd, -speed);
+        if (keys.KeyD || keys.ArrowRight) delta.addScaledVector(right, speed);
+        if (keys.KeyA || keys.ArrowLeft) delta.addScaledVector(right, -speed);
+        if (delta.lengthSq() > 0) {
+          camera.position.add(delta);
+          controls.target.add(delta);
+          // Clamp inside courtyard & grand staircase bounds (1:1 terrain height!)
+          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -14.5, 14.5);
+          camera.position.z = THREE.MathUtils.clamp(camera.position.z, -35.5, -6.2);
+          const stairT = THREE.MathUtils.clamp((-camera.position.z - 19.8) / 15.8, 0, 1);
+          camera.position.y = 1.75 - stairT * 6.72;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

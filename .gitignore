@@ -1,0 +1,10 @@
+# Ignore heavy intermediate .blend checkpoints & verification clay renders
+blender/*.blend
+blender/*.blend1
+renders/
+cad/exports/*.stl
+cad/exports/*.svg
+cad/exports/*_views.png
+__pycache__/
+*.pyc
+.DS_Store
