@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>龙门石窟 · 奉先寺卢舍那大佛 1:1 数字博物馆</title>
+  <title>龙门石窟 · 奉先寺卢舍那大佛 1:1 摩崖浮雕数字博物馆</title>
   <style>
     :root {
-      --bg: #0c0b09;
-      --panel: rgba(16, 14, 11, 0.80);
-      --border: rgba(217, 177, 102, 0.30);
-      --gold: #d9b166;
-      --gold-soft: #f2da9f;
-      --cinnabar: #b53f2a;
-      --text: #f4eee3;
-      --muted: #b5aa98;
+      --bg: #0b0c0d;
+      --panel: rgba(15, 16, 18, 0.80);
+      --border: rgba(206, 178, 128, 0.28);
+      --gold: #ceb280;
+      --gold-soft: #ead8b3;
+      --cinnabar: #9e4736;
+      --text: #efeae0;
+      --muted: #a6a198;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", system-ui, sans-serif; }
@@ -23,13 +23,13 @@
     #loader {
       position: fixed; inset: 0; z-index: 120;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 42%, #241d15 0%, #0b0a08 75%);
+      background: radial-gradient(circle at 50% 42%, #1d1e20 0%, #0a0b0c 78%);
       transition: opacity 0.7s ease;
     }
     #loader.hidden { opacity: 0; pointer-events: none; }
-    .loader-title { font-size: 30px; letter-spacing: 9px; color: var(--gold-soft); font-weight: 600; margin-bottom: 10px; }
-    .loader-sub { font-size: 12px; letter-spacing: 2.2px; color: var(--muted); margin-bottom: 26px; text-align: center; padding: 0 16px; }
-    .loader-bar-wrap { width: 300px; height: 4px; background: rgba(255,255,255,0.10); border-radius: 99px; overflow: hidden; }
+    .loader-title { font-size: 28px; letter-spacing: 9px; color: var(--gold-soft); font-weight: 600; margin-bottom: 10px; }
+    .loader-sub { font-size: 12px; letter-spacing: 2px; color: var(--muted); margin-bottom: 26px; text-align: center; padding: 0 16px; }
+    .loader-bar-wrap { width: 300px; height: 3px; background: rgba(255,255,255,0.10); border-radius: 99px; overflow: hidden; }
     .loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cinnabar), var(--gold)); transition: width 0.2s ease; }
     #loader-pct { margin-top: 10px; font-size: 12px; color: var(--gold); letter-spacing: 1px; }
 
@@ -40,18 +40,18 @@
       padding: 14px 18px; backdrop-filter: blur(16px); max-width: 375px;
       box-shadow: 0 14px 36px rgba(0,0,0,0.48);
     }
-    .header-kicker { font-size: 11px; letter-spacing: 2.4px; color: var(--gold); margin-bottom: 4px; }
-    .header-title { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #fff8ea; }
-    .header-meta { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .header-kicker { font-size: 11px; letter-spacing: 2.2px; color: var(--gold); margin-bottom: 4px; }
+    .header-title { font-size: 19px; font-weight: 700; letter-spacing: 1.8px; color: #f8f3e8; }
+    .header-meta { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.58; }
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .badge {
       font-size: 11px; padding: 3px 8px; border-radius: 99px;
-      background: rgba(217,177,102,0.13); border: 1px solid rgba(217,177,102,0.32); color: var(--gold-soft);
+      background: rgba(206,178,128,0.12); border: 1px solid rgba(206,178,128,0.28); color: var(--gold-soft);
     }
 
     /* Right control panel */
     .ctrl-panel {
-      position: fixed; top: 16px; right: 16px; z-index: 20; width: 302px;
+      position: fixed; top: 16px; right: 16px; z-index: 20; width: 292px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 14px 16px; backdrop-filter: blur(16px); max-height: calc(100vh - 110px); overflow-y: auto;
       box-shadow: 0 14px 36px rgba(0,0,0,0.48);
@@ -63,12 +63,12 @@
     input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .btn {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(217,177,102,0.22);
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(206,178,128,0.20);
       color: var(--text); font-size: 12px; padding: 7px 8px; border-radius: 8px;
       cursor: pointer; transition: all 0.18s ease; text-align: center;
     }
-    .btn:hover { background: rgba(217,177,102,0.18); border-color: var(--gold); }
-    .btn.active { background: linear-gradient(135deg, rgba(181,63,42,0.82), rgba(217,177,102,0.58)); border-color: var(--gold-soft); color: #fff; font-weight: 600; }
+    .btn:hover { background: rgba(206,178,128,0.16); border-color: var(--gold); }
+    .btn.active { background: linear-gradient(135deg, rgba(158,71,54,0.82), rgba(186,154,102,0.58)); border-color: var(--gold-soft); color: #fff; font-weight: 600; }
 
     /* Bottom guided tour dock */
     .tour-dock {
@@ -84,7 +84,7 @@
       transition: all 0.18s ease;
     }
     .tour-btn:hover { color: var(--gold-soft); background: rgba(255,255,255,0.06); }
-    .tour-btn.active { color: #16120c; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); font-weight: 700; }
+    .tour-btn.active { color: #141311; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); font-weight: 700; }
 
     /* Story card */
     .story-card {
@@ -93,44 +93,44 @@
       padding: 13px 16px; backdrop-filter: blur(16px);
     }
     .story-title { font-size: 14px; font-weight: 700; color: var(--gold-soft); margin-bottom: 5px; }
-    .story-desc { font-size: 12px; color: #e2d8c8; line-height: 1.62; }
+    .story-desc { font-size: 12px; color: #ddd6ca; line-height: 1.62; }
 
     /* 3D Projected Heritage Hotspots */
     #hotspot-layer { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
     .hotspot-pin {
       position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
       display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px;
-      background: rgba(16, 14, 11, 0.78); border: 1px solid rgba(242, 218, 159, 0.65);
-      border-radius: 99px; color: #fff6e0; font-size: 11px; font-weight: 600;
+      background: rgba(15, 16, 18, 0.78); border: 1px solid rgba(234, 216, 179, 0.58);
+      border-radius: 99px; color: #faf4e6; font-size: 11px; font-weight: 600;
       cursor: pointer; backdrop-filter: blur(6px); white-space: nowrap;
       box-shadow: 0 4px 14px rgba(0,0,0,0.45); transition: transform 0.15s ease, background 0.15s ease;
     }
-    .hotspot-pin:hover { background: rgba(181, 63, 42, 0.90); transform: translate(-50%, -50%) scale(1.06); }
-    .hotspot-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-soft); box-shadow: 0 0 8px var(--gold); }
+    .hotspot-pin:hover { background: rgba(158, 71, 54, 0.90); transform: translate(-50%, -50%) scale(1.06); }
+    .hotspot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-soft); box-shadow: 0 0 8px var(--gold); }
 
-    /* Modals (Blueprint & Cycles Gallery) */
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center;
-      background: rgba(6, 9, 15, 0.88); backdrop-filter: blur(10px); padding: 20px;
+      background: rgba(7, 9, 13, 0.88); backdrop-filter: blur(10px); padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-inner {
-      background: #0e1624; border: 1px solid rgba(217,177,102,0.40); border-radius: 14px;
+      background: #101318; border: 1px solid rgba(206,178,128,0.36); border-radius: 14px;
       max-width: 1140px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 16px;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
     .modal-head h3 { font-size: 15px; color: var(--gold-soft); }
     .modal-links { display: flex; gap: 8px; align-items: center; }
-    .modal-links a { color: #7cd4ff; font-size: 12px; text-decoration: none; border: 1px solid rgba(124,212,255,0.38); padding: 5px 10px; border-radius: 6px; }
-    .modal-links a:hover { background: rgba(124,212,255,0.16); }
+    .modal-links a { color: #8ac7e8; font-size: 12px; text-decoration: none; border: 1px solid rgba(138,199,232,0.36); padding: 5px 10px; border-radius: 6px; }
+    .modal-links a:hover { background: rgba(138,199,232,0.16); }
     .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .gallery-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; overflow: hidden; }
     .gallery-item img { width: 100%; height: 280px; object-fit: cover; display: block; }
-    .gallery-cap { padding: 8px 12px; font-size: 12px; color: #ddd2c0; }
+    .gallery-cap { padding: 8px 12px; font-size: 12px; color: #d8d1c5; }
 
     .walk-hint {
       position: fixed; bottom: 68px; right: 16px; z-index: 20; display: none;
-      background: rgba(181,63,42,0.90); color: #fff; font-size: 12px; padding: 8px 13px; border-radius: 10px;
+      background: rgba(158,71,54,0.92); color: #fff; font-size: 12px; padding: 8px 13px; border-radius: 10px;
     }
     @media (max-width: 860px) {
       .ctrl-panel { width: 235px; top: auto; bottom: 66px; right: 10px; max-height: 42vh; }
@@ -150,9 +150,9 @@
 <body>
   <div id="loader">
     <div class="loader-title">奉先寺 · 卢舍那大佛</div>
-    <div class="loader-sub">LONGMEN GROTTOES (672–675 CE) · MASTER EDITION 1:1 CAD & BLENDER DIGITAL MUSEUM</div>
+    <div class="loader-sub">LONGMEN GROTTOES (672–675 CE) · 1:1 HIGH-RELIEF & LIVING CLIFF DIGITAL MUSEUM</div>
     <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
-    <div id="loader-pct">正在载入 1:1 奉先寺精雕全景与 2K PBR 材质...</div>
+    <div id="loader-pct">正在载入 1:1 卢舍那大佛高浮雕与龙门层理崖壁...</div>
   </div>
 
   <div id="canvas-container"></div>
@@ -160,9 +160,9 @@
 
   <div class="header-card">
     <div class="header-kicker">龙门石窟 · 奉先寺（大卢舍那像龛）</div>
-    <div class="header-title">卢舍那大佛 1:1 精雕数字博物馆</div>
+    <div class="header-title">卢舍那大佛 1:1 摩崖数字博物馆</div>
     <div class="header-meta">
-      Build123d (OpenCASCADE B-Rep CAD) × Blender 5.3 精雕联合复原 · 48瓣双层仰莲座 · 七化佛与飞天火焰背光 · 九尊群像与唐代“九间房”遗迹
+      高精度实景光度深度置换高浮雕 × OpenCASCADE 1:1 参数化 CAD 须弥莲座与奉先寺庭院 × Blender 5.3 龙门风化石灰岩光影
     </div>
     <div class="badge-row">
       <span class="badge">通高 17.14 m</span>
@@ -175,22 +175,22 @@
   <div class="ctrl-panel">
     <div class="ctrl-section">
       <div class="ctrl-label">
-        <span>历史复原 · 千年沧桑</span>
-        <span class="ctrl-val" id="era-label">2026 现存原貌</span>
+        <span>千年沧桑 · 盛唐彩绘残迹</span>
+        <span class="ctrl-val" id="era-label">现存风化石灰岩原貌</span>
       </div>
       <input type="range" id="era-slider" min="0" max="100" value="0" />
       <div class="btn-grid" style="margin-top:8px;">
-        <button class="btn active" id="btn-present-arms">现存断臂原貌</button>
-        <button class="btn" id="btn-tang-arms">盛唐广袖佛手</button>
+        <button class="btn active" id="btn-era-present">现存风化原貌</button>
+        <button class="btn" id="btn-era-tang">675 CE 矿物彩绘</button>
       </div>
     </div>
 
     <div class="ctrl-section">
       <div class="ctrl-label">
         <span>伊水天光时段</span>
-        <span class="ctrl-val" id="sun-label">伊河晨曦 (08:15)</span>
+        <span class="ctrl-val" id="sun-label">伊河晨曦 (09:15)</span>
       </div>
-      <input type="range" id="sun-slider" min="0" max="100" value="20" />
+      <input type="range" id="sun-slider" min="0" max="100" value="22" />
       <div class="btn-grid" style="margin-top:8px;">
         <button class="btn active" data-preset-light="dawn">伊河晨曦</button>
         <button class="btn" data-preset-light="noon">盛唐正午</button>
@@ -206,18 +206,17 @@
         <button class="btn" id="btn-mode-walk">1.75m 漫游</button>
         <button class="btn active" id="btn-hotspots">文物标注点</button>
         <button class="btn active" id="btn-ruler">1:1 测绘标尺</button>
-        <button class="btn active" id="btn-visitor">1.75m 游客参照</button>
-        <button class="btn" id="btn-wireframe">CAD 网格透视</button>
+        <button class="btn" id="btn-wireframe">CAD/浮雕网格</button>
         <button class="btn" id="btn-blueprint">CAD 工程蓝图</button>
-        <button class="btn" id="btn-gallery">Cycles 摄影集</button>
       </div>
+      <button class="btn" id="btn-gallery" style="width:100%;margin-top:6px;">Blender Cycles 光追摄影集（4 张）</button>
     </div>
   </div>
 
   <div class="story-card">
-    <div class="story-title" id="story-title">1. 奉先寺全景 · 石阶仰望</div>
+    <div class="story-title" id="story-title">1. 石阶仰望 · 摩崖圣境</div>
     <div class="story-desc" id="story-desc">
-      站在奉先寺东向石阶平台以 1.75 m 真实人眼视角仰望：通高 17.14 m 的卢舍那大佛居中而坐，微垂双目俯视众生，两侧九尊群像与唐代“九间房”梁孔、古柏峻崖浑然一体。
+      以 1.75 m 真实人眼视角立于奉先寺平台仰望：通高 17.14 m 的卢舍那大佛依托天然尖拱形背光高浮雕嵌于 34 m 宽层理石灰岩崖壁之中，下承 48 瓣双层仰莲须弥座，庄严肃穆。
     </div>
   </div>
 
@@ -243,27 +242,27 @@
   <div id="gallery-modal" class="modal-backdrop">
     <div class="modal-inner">
       <div class="modal-head">
-        <h3>Blender 5.3 Cycles 光线追踪高清摄影集</h3>
+        <h3>Blender 5.3 Cycles 光线追踪实景风化石窟摄影集</h3>
         <div class="modal-links">
           <button class="btn" data-close-modal style="padding:5px 12px;">关闭</button>
         </div>
       </div>
       <div class="gallery-grid">
         <div class="gallery-item">
-          <img src="./assets/hero_01_present_panorama.jpg" alt="奉先寺现存原貌全景" />
-          <div class="gallery-cap">奉先寺现存风化石灰岩原貌全景 · 1.75m 仰视视角与龙门古柏峻崖</div>
+          <img src="./assets/hero_01_present_panorama.jpg" alt="奉先寺石阶仰望全景" />
+          <div class="gallery-cap">石阶仰望全景 · 尖拱背光高浮雕融入层理石灰岩崖壁，下承 48 瓣 CAD 莲座与唐碑</div>
         </div>
         <div class="gallery-item">
-          <img src="./assets/hero_02_present_face_portrait.jpg" alt="卢舍那法相特写" />
-          <div class="gallery-cap">主尊 4.00m 法相特写 · 水波高髻、弯眉微垂目、含笑微唇与忍冬背光</div>
+          <img src="./assets/hero_02_present_face_portrait.jpg" alt="4.00m 盛唐法相特写" />
+          <div class="gallery-cap">4.00 m 盛唐法相特写 · 晨光斜掠弯眉微垂目、含笑微唇、水波发纹与唐代梁孔铆洞</div>
         </div>
         <div class="gallery-item">
-          <img src="./assets/hero_03_tang675_polychrome.jpg" alt="公元675年盛唐彩绘贴金复原" />
-          <div class="gallery-cap">公元 675 年盛唐复原版 · 贴金面相、石青发髻、朱砂通肩袈裟、琉璃眼珠与补全佛手</div>
+          <img src="./assets/hero_03_tang675_polychrome.jpg" alt="公元675年盛唐矿物彩绘残迹" />
+          <div class="gallery-cap">公元 675 年盛唐矿物彩绘残迹 · 克制古朴的朱砂袈裟、石青波纹发髻与哑光贴金遗痕</div>
         </div>
         <div class="gallery-item">
-          <img src="./assets/hero_04_amphitheater_aerial.jpg" alt="奉先寺九尊群像鸟瞰" />
-          <div class="gallery-cap">奉先寺 34×38.7m 露天大龛全景 · 九尊群像、唐碑、石供案、崖壁小龛与 1.75m 游客参照</div>
+          <img src="./assets/hero_04_amphitheater_aerial.jpg" alt="45度侧视高浮雕纵深检视" />
+          <div class="gallery-cap">45° 侧视纵深检视 · 实测 2.5 m 级结跏趺坐高浮雕出崖体量与真实侧光阴影层次</div>
         </div>
       </div>
     </div>
@@ -283,167 +282,153 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 0.94;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9eb9d9);
-    scene.fog = new THREE.FogExp2(0x9eb9d9, 0.0048);
+    scene.background = new THREE.Color(0x5f6b78);
+    scene.fog = new THREE.FogExp2(0x5f6b78, 0.0046);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.34;
 
-    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.15, 500);
-    camera.position.set(0, 2.2, -23.5);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.15, 500);
+    camera.position.set(3.2, 2.4, -24.0);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.maxDistance = 90;
-    controls.minDistance = 2.0;
+    controls.maxDistance = 85;
+    controls.minDistance = 2.8;
     controls.maxPolarAngle = Math.PI * 0.54;
-    controls.target.set(0, 10.6, -0.8);
+    controls.target.set(0, 10.6, 0.8);
 
-    // Physical East-facing Luoyang sun & sky rig
-    const hemiLight = new THREE.HemisphereLight(0xdcebff, 0x4f473c, 0.68);
+    // Restrained East-facing Luoyang morning sunlight & cool grotto sky fill
+    const hemiLight = new THREE.HemisphereLight(0xb8c8da, 0x3b3833, 0.56);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffe5bf, 2.85);
-    sunLight.position.set(-22, 28, -32);
+    const sunLight = new THREE.DirectionalLight(0xffe5c2, 2.65);
+    sunLight.position.set(16, 30, -34);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 2;
     sunLight.shadow.camera.far = 120;
-    const sd = 30;
+    const sd = 28;
     sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd;
     sunLight.shadow.camera.top = sd;   sunLight.shadow.camera.bottom = -sd;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0x9ec0f0, 0.55);
-    fillLight.position.set(24, 16, -24);
+    const fillLight = new THREE.DirectionalLight(0x8ba2bc, 0.48);
+    fillLight.position.set(-22, 14, -24);
     scene.add(fillLight);
 
-    const nightSpotMain = new THREE.SpotLight(0xffcb82, 0, 70, Math.PI * 0.30, 0.6, 1.2);
-    nightSpotMain.position.set(0, 2.5, -18.5);
-    nightSpotMain.target.position.set(0, 11.5, -0.8);
+    const nightSpotMain = new THREE.SpotLight(0xffcb82, 0, 72, Math.PI * 0.30, 0.65, 1.2);
+    nightSpotMain.position.set(0, 2.6, -18.5);
+    nightSpotMain.target.position.set(0, 11.2, 1.0);
     scene.add(nightSpotMain, nightSpotMain.target);
 
-    const nightSpotL = new THREE.PointLight(0xffb463, 0, 38, 1.5);
-    nightSpotL.position.set(-10, 4.5, -9);
-    const nightSpotR = new THREE.PointLight(0xffb463, 0, 38, 1.5);
-    nightSpotR.position.set(10, 4.5, -9);
+    const nightSpotL = new THREE.PointLight(0xffb463, 0, 36, 1.5);
+    nightSpotL.position.set(-10, 4.5, -8);
+    const nightSpotR = new THREE.PointLight(0xffb463, 0, 36, 1.5);
+    nightSpotR.position.set(10, 4.5, -8);
     scene.add(nightSpotL, nightSpotR);
 
-    // Subtle rising incense smoke & sunlit temple dust motes above the Stone Incense Burner!
-    const smokeCount = 90;
+    // Subtle rising incense wisps above the Stone Incense Burner
+    const smokeCount = 75;
     const smokeGeo = new THREE.BufferGeometry();
     const smokePos = new Float32Array(smokeCount * 3);
     const smokeSpeed = new Float32Array(smokeCount);
     for (let i = 0; i < smokeCount; i++) {
-      smokePos[i * 3] = (Math.random() - 0.5) * 0.65;
-      smokePos[i * 3 + 1] = 1.7 + Math.random() * 8.5;
-      smokePos[i * 3 + 2] = -11.2 + (Math.random() - 0.5) * 0.65;
-      smokeSpeed[i] = 0.35 + Math.random() * 0.45;
+      smokePos[i * 3] = (Math.random() - 0.5) * 0.55;
+      smokePos[i * 3 + 1] = 1.7 + Math.random() * 8.0;
+      smokePos[i * 3 + 2] = -11.2 + (Math.random() - 0.5) * 0.55;
+      smokeSpeed[i] = 0.32 + Math.random() * 0.38;
     }
     smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
-    const smokeMat = new THREE.PointsMaterial({ color: 0xf5e8cf, size: 0.24, transparent: true, opacity: 0.26, depthWrite: false });
-    const smokePts = new THREE.Points(smokeGeo, smokeMat);
-    scene.add(smokePts);
+    const smokeMat = new THREE.PointsMaterial({ color: 0xe6dfd3, size: 0.22, transparent: true, opacity: 0.20, depthWrite: false });
+    scene.add(new THREE.Points(smokeGeo, smokeMat));
 
     // =========================================================================
     // 1:1 ARCHAEOLOGICAL SCALE RULER OVERLAY
     // =========================================================================
     const rulerGroup = new THREE.Group();
-    function makeTextSprite(text, color = '#ffd88a') {
+    function makeTextSprite(text, color = '#ead8b3') {
       const cv = document.createElement('canvas');
       cv.width = 512; cv.height = 96;
       const ctx = cv.getContext('2d');
-      ctx.fillStyle = 'rgba(15, 13, 11, 0.82)';
-      ctx.strokeStyle = 'rgba(217, 177, 102, 0.78)';
+      ctx.fillStyle = 'rgba(15, 16, 18, 0.82)';
+      ctx.strokeStyle = 'rgba(206, 178, 128, 0.72)';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(8, 12, 496, 72, 16); ctx.fill(); ctx.stroke();
       ctx.fillStyle = color;
-      ctx.font = 'bold 33px "Microsoft YaHei", sans-serif';
+      ctx.font = 'bold 32px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(text, 256, 49);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false }));
       sp.scale.set(5.4, 1.0, 1);
       return sp;
     }
-    const rMat = new THREE.LineBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.82 });
-    rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-6.5, 0, -4.4), new THREE.Vector3(-6.5, 17.14, -4.4)]), rMat));
+    const rMat = new THREE.LineBasicMaterial({ color: 0xceb280, transparent: true, opacity: 0.80 });
+    rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-7.4, 0, -2.5), new THREE.Vector3(-7.4, 17.14, -2.5)]), rMat));
     [
       [17.14, '通高 17.14 m (肉髻顶)'],
       [13.14, '头高 4.00 m · 耳长 1.90 m'],
       [4.24,  '八角束腰 48 瓣莲座 4.24 m'],
       [0.05,  '奉先寺平台基准 0.00 m'],
     ].forEach(([h, lbl]) => {
-      rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-7.0, h, -4.4), new THREE.Vector3(-5.7, h, -4.4)]), rMat));
+      rulerGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-7.9, h, -2.5), new THREE.Vector3(-6.7, h, -2.5)]), rMat));
       const sp = makeTextSprite(lbl);
-      sp.position.set(-9.8, h, -4.4);
+      sp.position.set(-10.8, h, -2.5);
       rulerGroup.add(sp);
     });
     scene.add(rulerGroup);
 
     // =========================================================================
-    // GUIDED TOUR STOPS + 3D CLICKABLE HERITAGE HOTSPOTS
+    // GUIDED TOUR STOPS + 3D CLICKABLE HERITAGE HOTSPOTS (Matched to V3 glTF Y-up)
+    // Blender (X, Y, Z) -> Three.js (X, Z, -Y)
     // =========================================================================
     const TOUR_STOPS = [
       {
         label: '1. 石阶仰望',
-        title: '1. 奉先寺全景 · 石阶仰望',
-        desc: '以 1.75 m 真实人眼视角从奉先寺石阶平台仰望：通高 17.14 m 的卢舍那大佛居中而坐，微垂双目俯视众生，九尊群像、崖壁小龛与西山古柏共同构成盛唐皇家摩崖奇观。',
-        pos: [0.0, 2.2, -23.5], target: [0.0, 10.6, -0.8],
+        title: '1. 石阶仰望 · 摩崖圣境',
+        desc: '以 1.75 m 真实人眼视角立于奉先寺平台仰望：通高 17.14 m 的卢舍那大佛依托天然尖拱形背光高浮雕嵌于 34 m 宽层理石灰岩崖壁之中，下承 48 瓣双层仰莲须弥座，庄严肃穆。',
+        pos: [3.2, 2.4, -24.0], target: [0.0, 10.6, 0.8],
       },
       {
         label: '2. 庄严法相',
-        title: '2. 主尊庄严法相 · “东方蒙娜丽莎”',
-        desc: '卢舍那大佛头高精确 4.00 m，弯眉如月、双目微垂（2022 考古实证盛唐原镶嵌暗绿琉璃眼珠）、鼻梁挺直丰润、嘴角微扬含笑，头顶深雕水波状高发髻与肉髻。',
-        pos: [1.7, 15.0, -8.8], target: [0.0, 14.95, -0.7],
-        hotspot: [0.0, 15.0, -2.2], hotLabel: '4.00m 庄严法相',
+        title: '2. 主尊 4.00 m 盛唐法相 · “东方蒙娜丽莎”',
+        desc: '精准 1:1 比例复原盛唐丰腴典雅面相：弯眉如月、双目微垂俯视众生、鼻梁挺直丰润、嘴角微扬含笑、颈部三道纹清晰，头顶雕刻起伏流畅的水波纹高发髻与肉髻。',
+        pos: [1.4, 13.7, -11.2], target: [0.0, 14.3, 0.6],
+        hotspot: [0.0, 14.8, 0.4], hotLabel: '4.00m 盛唐法相',
       },
       {
-        label: '3. 高髻垂耳',
-        title: '3. 水波状高发髻与 1.90 m 垂耳',
-        desc: '层层起伏的波状发纹自发际向后盘绕高肉髻；双耳长达 1.90 m，精雕耳轮、对耳轮、耳甲腔与丰厚垂耳，彰显盛唐皇室雕塑的典雅气韵。',
-        pos: [6.4, 15.3, -6.2], target: [0.0, 14.9, -0.8],
-        hotspot: [1.45, 14.2, -1.0], hotLabel: '1.90m 垂耳与波状发纹',
+        label: '3. 45° 浮雕纵深',
+        title: '3. 侧视高浮雕体量与通肩流水衣纹',
+        desc: '从 45° 侧向检视实测 2.5 m 级高浮雕出崖体量：同心 U 形通肩袈裟衣纹层层垂落，双前臂如实呈现千年风化残断断面，结跏趺坐双膝厚重稳坐于莲台之上。',
+        pos: [-13.2, 9.2, -14.5], target: [0.0, 10.4, 0.6],
+        hotspot: [-1.4, 10.4, 0.3], hotLabel: '通肩袈裟与高浮雕纵深',
       },
       {
-        label: '4. 袈裟系带',
-        title: '4. 通肩袈裟流水衣纹与胸前系带结',
-        desc: '通肩大衣呈同心抛物线阶梯式衣纹层层垂落，敞口领内清晰雕刻斜领僧祇支与胸前蝴蝶结系带；拖动右侧“历史复原”滑块可实时观赏朱砂通肩袈裟与石青/贴金盛唐原貌。',
-        pos: [-3.4, 10.2, -11.4], target: [0.0, 9.6, -0.8],
-        hotspot: [-0.2, 10.8, -2.6], hotLabel: '通肩袈裟与胸前系带',
+        label: '4. 火焰背光与铆孔',
+        title: '4. 尖拱火焰背光与唐代木构铆孔',
+        desc: '背光高逾 21 m，内雕同心莲瓣头光、唐代忍冬卷草与流云火焰纹，佛首两侧忠实保留了唐代建造“九间房”窟檐及彩绘脚手架遗留的方形石壁铆孔。',
+        pos: [6.8, 15.8, -13.5], target: [0.0, 15.6, 1.8],
+        hotspot: [3.2, 16.4, 2.0], hotLabel: '尖拱背光与唐代铆孔',
       },
       {
         label: '5. 48瓣莲座',
         title: '5. 八角束腰须弥座与 48 瓣重瓣仰莲（CAD 构建）',
-        desc: '由 Build123d OpenCASCADE 1:1 参数化建模：下部覆莲叠涩、中部八角束腰角柱与双龛浮雕、上方双层共 48 瓣带凸雕内蕊的盛唐仰莲瓣，稳托 10.4 m 宽结跏趺坐双膝。',
-        pos: [8.2, 4.4, -14.8], target: [0.0, 2.9, -0.8],
-        hotspot: [0.0, 3.8, -6.4], hotLabel: '48 瓣重瓣仰莲须弥座',
+        desc: '由 Build123d OpenCASCADE B-Rep 1:1 精确参数化建模：下部叠涩覆莲、中部八角束腰角柱与双龛浮雕、上方双层共 48 瓣盛唐重瓣仰莲，稳托结跏趺坐大佛。',
+        pos: [7.6, 4.2, -14.8], target: [0.0, 3.0, 0.2],
+        hotspot: [0.0, 3.7, -5.6], hotLabel: '48 瓣重瓣仰莲须弥座',
       },
       {
-        label: '6. 飞天背光',
-        title: '6. 莲瓣头光、七化佛、飞天与火焰背光',
-        desc: '19.8 m 高巨大背光集唐代浮雕大成：24 瓣带中脉重瓣头光、连续忍冬卷草浮雕、七尊尖拱龛坐化佛、一对凌空飘带的唐代飞天及双层流云火焰纹。',
-        pos: [-8.6, 14.8, -14.8], target: [0.0, 14.2, 1.8],
-        hotspot: [-3.8, 17.6, 2.1], hotLabel: '七化佛、飞天与火焰背光',
-      },
-      {
-        label: '7. 托塔天王',
-        title: '7. 北壁多闻天王与金刚力士精雕',
-        desc: '北壁多闻天王（10.50 m）身披唐代明光铠与护心镜、右掌托举五层八角飞檐宝塔、脚踏地神夜叉；外侧金刚力士（10.30 m）袒胸露肌、紧握金刚拳，威严震慑。',
-        pos: [-3.0, 7.6, -11.5], target: [14.8, 6.8, -8.5],
-        hotspot: [14.6, 8.8, -6.8], hotLabel: '托塔多闻天王 (明光铠)',
-      },
-      {
-        label: '8. 唐碑九间房',
-        title: '8. 《大卢舍那像龛记》唐碑、石供案与“九间房”遗迹',
-        desc: '俯瞰 34 m × 38.7 m 露天大龛：北侧矗立记述武则天助脂粉钱两万贯凿龛史实的唐碑，中轴设石供案香炉，两壁保留唐代木构窟檐“九间房”梁孔、石质单头拱与 14 座崖壁小佛龛。',
-        pos: [-20.5, 17.5, -31.5], target: [0.5, 8.0, -3.5],
+        label: '6. 奉先寺与唐碑',
+        title: '6. 奉先寺 34×38.7 m 崖壁大龛、九间房梁孔与唐碑',
+        desc: '俯瞰整座依山开凿的奉先寺露天大龛：东西两侧层理石灰岩崖壁高耸，上排保留唐代木构“九间房”梁孔遗迹，北侧矗立 4.76 m 高《大卢舍那像龛记》唐碑与 24 级东向石阶。',
+        pos: [-18.5, 16.5, -31.5], target: [0.0, 8.5, 0.5],
         hotspot: [9.2, 4.6, -9.2], hotLabel: '《大卢舍那像龛记》唐碑',
       },
     ];
@@ -486,16 +471,11 @@
     });
 
     // =========================================================================
-    // LOAD MASTER 1:1 GLB + PER-PIXEL DUAL-MAP TANG 675 CE CROSSFADE SHADER!
+    // LOAD V3 DRACO GLB + PIXEL-LOCKED TANG 675 CE MINERAL PATINA SHADER
     // =========================================================================
     const sceneRefs = {
       heroMeshes: [],
-      presentArms: [],
-      tangArms: [],
-      eyeballs: [],
       pedestalMeshes: [],
-      mandorlaMeshes: [],
-      visitorMesh: null,
       allMeshes: [],
     };
 
@@ -504,9 +484,9 @@
     tangAtlasTex.colorSpace = THREE.SRGBColorSpace;
     tangAtlasTex.flipY = false;
 
-    const tangMRTex = texLoader.load('./assets/tex_vairocana_tang_mr_2k.jpg');
-    tangMRTex.colorSpace = THREE.NoColorSpace;
-    tangMRTex.flipY = false;
+    const tangORMTex = texLoader.load('./assets/tex_vairocana_tang_mr_2k.jpg');
+    tangORMTex.colorSpace = THREE.NoColorSpace;
+    tangORMTex.flipY = false;
 
     const eraUniform = { value: 0.0 };
 
@@ -524,62 +504,47 @@
           obj.receiveShadow = true;
           sceneRefs.allMeshes.push(obj);
           const nm = obj.name || '';
+          const mnm = (obj.material && obj.material.name) || '';
 
-          const isHeroAtlas = /Vairocana_(Head_Neck|Ear_|Torso_Kasaya|Chest_SashBow|Padmasana_Legs|Tang_Restored_)/.test(nm);
-          if (isHeroAtlas) {
+          if (nm.includes('Vairocana_HighRelief') || mnm === 'Mat_Vairocana_Relief') {
             sceneRefs.heroMeshes.push(obj);
             const mat = obj.material.clone();
             mat.onBeforeCompile = (shader) => {
               shader.uniforms.uTangMap = { value: tangAtlasTex };
-              shader.uniforms.uTangMR = { value: tangMRTex };
+              shader.uniforms.uTangORM = { value: tangORMTex };
               shader.uniforms.uEraBlend = eraUniform;
               shader.fragmentShader =
-                `uniform sampler2D uTangMap;\nuniform sampler2D uTangMR;\nuniform float uEraBlend;\n` +
+                `uniform sampler2D uTangMap;\nuniform sampler2D uTangORM;\nuniform float uEraBlend;\n` +
                 shader.fragmentShader
                   .replace(
                     '#include <map_fragment>',
                     `#include <map_fragment>
                      #ifdef USE_MAP
                        vec4 tangCol = texture2D(uTangMap, vMapUv);
-                       diffuseColor.rgb = mix(diffuseColor.rgb, tangCol.rgb * 1.12, uEraBlend);
+                       diffuseColor.rgb = mix(diffuseColor.rgb, tangCol.rgb, uEraBlend);
                      #endif`
                   )
                   .replace(
                     '#include <roughnessmap_fragment>',
                     `#include <roughnessmap_fragment>
                      #ifdef USE_MAP
-                       vec2 tangMR = texture2D(uTangMR, vMapUv).rg;
-                       roughnessFactor = mix(roughnessFactor, clamp(tangMR.g, 0.25, 0.85), uEraBlend);
+                       vec3 tangORM = texture2D(uTangORM, vMapUv).rgb;
+                       roughnessFactor = mix(roughnessFactor, clamp(tangORM.g, 0.44, 0.95), uEraBlend);
                      #endif`
                   )
                   .replace(
                     '#include <metalnessmap_fragment>',
                     `#include <metalnessmap_fragment>
                      #ifdef USE_MAP
-                       vec2 tangMRm = texture2D(uTangMR, vMapUv).rg;
-                       metalnessFactor = mix(metalnessFactor, clamp(tangMRm.r, 0.02, 0.82), uEraBlend);
+                       vec3 tangORMm = texture2D(uTangORM, vMapUv).rgb;
+                       metalnessFactor = mix(metalnessFactor, clamp(tangORMm.b, 0.0, 0.34), uEraBlend);
                      #endif`
                   );
             };
             obj.material = mat;
-          }
-
-          if (nm.includes('Present_ArmStub')) {
-            sceneRefs.presentArms.push(obj);
-          } else if (nm.includes('Tang_Restored')) {
-            obj.visible = false;
-            sceneRefs.tangArms.push(obj);
-          } else if (nm.includes('Eyeball')) {
-            obj.material = obj.material.clone();
-            sceneRefs.eyeballs.push(obj);
           } else if (nm.includes('Pedestal')) {
             obj.material = obj.material.clone();
             sceneRefs.pedestalMeshes.push(obj);
-          } else if (nm.includes('Mandorla')) {
-            obj.material = obj.material.clone();
-            sceneRefs.mandorlaMeshes.push(obj);
-          } else if (nm.includes('Visitor')) {
-            sceneRefs.visitorMesh = obj;
           }
         });
         scene.add(root);
@@ -590,7 +555,7 @@
         if (xhr.total > 0) {
           const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
           document.getElementById('loader-bar').style.width = pct + '%';
-          document.getElementById('loader-pct').textContent = `正在载入 1:1 奉先寺精雕全景 ${pct}%`;
+          document.getElementById('loader-pct').textContent = `正在载入 1:1 卢舍那大佛高浮雕与崖壁 ${pct}%`;
         }
       },
       (err) => {
@@ -600,84 +565,60 @@
     );
 
     // =========================================================================
-    // INTERACTIVE CONTROLS
+    // INTERACTIVE CONTROLS (Restrained Museum Stone Calibration)
     // =========================================================================
-    const colStoneEye = new THREE.Color(0x6e675d);
-    const colGlazedEye = new THREE.Color(0x0b3a26);
-    const colWhite = new THREE.Color(0xffffff);
-    const colTangLotus = new THREE.Color(0xd99272);
-    const colTangMandorla = new THREE.Color(0xecc276);
+    const colBasePed = new THREE.Color(0xd1d1cc);
+    const colTangPed = new THREE.Color(0xc2a996);
 
     function applyEraBlend(pct) {
       const f = pct / 100;
       eraUniform.value = f;
       document.getElementById('era-label').textContent =
-        f < 0.08 ? '2026 现存原貌' : (f > 0.92 ? '675 CE 盛唐彩绘贴金' : `历史复原混合 ${Math.round(pct)}%`);
+        f < 0.08 ? '现存风化石灰岩原貌' : (f > 0.92 ? '675 CE 盛唐矿物彩绘残迹' : `历史复原过渡 ${Math.round(pct)}%`);
+      document.getElementById('btn-era-present').classList.toggle('active', f < 0.5);
+      document.getElementById('btn-era-tang').classList.toggle('active', f >= 0.5);
 
-      sceneRefs.eyeballs.forEach((m) => {
-        m.material.color.lerpColors(colStoneEye, colGlazedEye, f);
-        m.material.roughness = 0.78 - 0.72 * f;
-      });
       sceneRefs.pedestalMeshes.forEach((m) => {
-        m.material.color.lerpColors(colWhite, colTangLotus, f);
-        m.material.metalness = 0.28 * f;
-        m.material.roughness = 0.80 - 0.28 * f;
-      });
-      sceneRefs.mandorlaMeshes.forEach((m) => {
-        m.material.color.lerpColors(colWhite, colTangMandorla, f);
-        m.material.metalness = 0.50 * f;
-        m.material.roughness = 0.80 - 0.36 * f;
+        m.material.color.lerpColors(colBasePed, colTangPed, f);
+        m.material.metalness = 0.05 * f;
       });
     }
 
     const eraSlider = document.getElementById('era-slider');
     eraSlider.addEventListener('input', (e) => applyEraBlend(Number(e.target.value)));
-
-    function setTangArms(showTang) {
-      sceneRefs.presentArms.forEach((o) => { o.visible = !showTang; });
-      sceneRefs.tangArms.forEach((o) => { o.visible = showTang; });
-      document.getElementById('btn-present-arms').classList.toggle('active', !showTang);
-      document.getElementById('btn-tang-arms').classList.toggle('active', showTang);
-    }
-    document.getElementById('btn-present-arms').onclick = () => setTangArms(false);
-    document.getElementById('btn-tang-arms').onclick = () => {
-      setTangArms(true);
-      if (Number(eraSlider.value) < 40) {
-        eraSlider.value = 100;
-        applyEraBlend(100);
-      }
-    };
+    document.getElementById('btn-era-present').onclick = () => { eraSlider.value = 0; applyEraBlend(0); };
+    document.getElementById('btn-era-tang').onclick = () => { eraSlider.value = 100; applyEraBlend(100); };
 
     function applySunTime(v) {
       const f = v / 100;
       const lbl = document.getElementById('sun-label');
-      let skyHex = 0x9eb9d9, sunHex = 0xffe4bc, sunInt = 2.85, hemiInt = 0.68, nightInt = 0;
+      let skyHex = 0x5f6b78, sunHex = 0xffe5c2, sunInt = 2.65, hemiInt = 0.56, nightInt = 0;
       if (f < 0.78) {
         const td = f / 0.78;
-        const elev = Math.sin(td * Math.PI) * 58 + 14;
-        const az = -55 + td * 110;
+        const elev = Math.sin(td * Math.PI) * 52 + 18;
+        const az = 36 - td * 88;
         const r = 48, er = THREE.MathUtils.degToRad(elev), ar = THREE.MathUtils.degToRad(az);
         sunLight.position.set(r * Math.cos(er) * Math.sin(ar), r * Math.sin(er), -r * Math.cos(er) * Math.cos(ar));
-        if (td < 0.30) { lbl.textContent = '伊河晨曦 (08:15)'; skyHex = 0x9eb8d6; sunHex = 0xffd79e; sunInt = 2.95; hemiInt = 0.68; }
-        else if (td < 0.68) { lbl.textContent = '盛唐正午 (12:30)'; skyHex = 0x7fb2e6; sunHex = 0xfff8eb; sunInt = 3.15; hemiInt = 0.86; }
-        else { lbl.textContent = '龙门夕照 (17:45)'; skyHex = 0x8d6962; sunHex = 0xff9a52; sunInt = 2.55; hemiInt = 0.46; }
+        if (td < 0.34) { lbl.textContent = '伊河晨曦 (09:15)'; skyHex = 0x5f6b78; sunHex = 0xffe4be; sunInt = 2.70; hemiInt = 0.56; }
+        else if (td < 0.68) { lbl.textContent = '盛唐正午 (12:30)'; skyHex = 0x6f8296; sunHex = 0xfff6e8; sunInt = 2.85; hemiInt = 0.68; }
+        else { lbl.textContent = '龙门夕照 (17:30)'; skyHex = 0x574846; sunHex = 0xffad6c; sunInt = 2.35; hemiInt = 0.40; }
       } else {
         lbl.textContent = '夜间石窟实景照明';
-        skyHex = 0x0a0f1a; sunHex = 0x4b6899; sunInt = 0.35; hemiInt = 0.16; nightInt = 120;
-        sunLight.position.set(18, 26, -24);
+        skyHex = 0x090d14; sunHex = 0x455c82; sunInt = 0.32; hemiInt = 0.14; nightInt = 115;
+        sunLight.position.set(16, 26, -24);
       }
       scene.background.setHex(skyHex);
       scene.fog.color.setHex(skyHex);
       sunLight.color.setHex(sunHex);
       sunLight.intensity = sunInt;
       hemiLight.intensity = hemiInt;
-      nightSpotMain.intensity = nightInt * 4.0;
-      nightSpotL.intensity = nightInt * 0.8;
-      nightSpotR.intensity = nightInt * 0.8;
+      nightSpotMain.intensity = nightInt * 3.8;
+      nightSpotL.intensity = nightInt * 0.7;
+      nightSpotR.intensity = nightInt * 0.7;
     }
     const sunSlider = document.getElementById('sun-slider');
     sunSlider.addEventListener('input', (e) => applySunTime(Number(e.target.value)));
-    const lpMap = { dawn: 20, noon: 44, sunset: 70, night: 95 };
+    const lpMap = { dawn: 22, noon: 46, sunset: 70, night: 95 };
     document.querySelectorAll('[data-preset-light]').forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll('[data-preset-light]').forEach((b) => b.classList.remove('active'));
@@ -686,7 +627,7 @@
         applySunTime(lpMap[btn.dataset.presetLight]);
       };
     });
-    applySunTime(20);
+    applySunTime(22);
 
     // 1.75 m Human Walkthrough Mode
     let walkMode = false;
@@ -702,7 +643,7 @@
       if (enabled) {
         animFlight = null;
         camera.position.set(0, 1.75, -18.5);
-        controls.target.set(0, 4.5, -4.5);
+        controls.target.set(0, 6.0, 0.5);
       }
     }
     document.getElementById('btn-mode-orbit').onclick = () => setWalkMode(false);
@@ -717,11 +658,6 @@
     document.getElementById('btn-ruler').onclick = (e) => {
       rulerGroup.visible = !rulerGroup.visible;
       e.target.classList.toggle('active', rulerGroup.visible);
-    };
-    document.getElementById('btn-visitor').onclick = (e) => {
-      if (!sceneRefs.visitorMesh) return;
-      sceneRefs.visitorMesh.visible = !sceneRefs.visitorMesh.visible;
-      e.target.classList.toggle('active', sceneRefs.visitorMesh.visible);
     };
     let wireOn = false;
     document.getElementById('btn-wireframe').onclick = (e) => {
@@ -753,12 +689,11 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
 
-      // Animate rising incense wisps
       const sp = smokeGeo.attributes.position.array;
       for (let i = 0; i < smokeCount; i++) {
         sp[i * 3 + 1] += smokeSpeed[i] * dt;
         sp[i * 3] += Math.sin(elapsed * 0.8 + i) * 0.004;
-        if (sp[i * 3 + 1] > 10.5) {
+        if (sp[i * 3 + 1] > 10.0) {
           sp[i * 3] = (Math.random() - 0.5) * 0.5;
           sp[i * 3 + 1] = 1.75;
           sp[i * 3 + 2] = -11.2 + (Math.random() - 0.5) * 0.5;
@@ -796,7 +731,6 @@
       controls.update();
       renderer.render(scene, camera);
 
-      // Update projected 3D heritage hotspot screen coordinates
       if (showHotspots) {
         const w = window.innerWidth, h = window.innerHeight;
         for (const hs of hotspotEntries) {
