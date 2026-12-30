@@ -204,8 +204,8 @@
       <div class="btn-grid">
         <button class="btn active" id="btn-mode-orbit">全景环绕</button>
         <button class="btn" id="btn-mode-walk">1.75m 漫游</button>
-        <button class="btn active" id="btn-hotspots">文物标注点</button>
-        <button class="btn active" id="btn-ruler">1:1 测绘标尺</button>
+        <button class="btn" id="btn-hotspots">文物标注点</button>
+        <button class="btn" id="btn-ruler">1:1 测绘标尺</button>
         <button class="btn" id="btn-wireframe">CAD/浮雕网格</button>
         <button class="btn" id="btn-blueprint">CAD 工程蓝图</button>
       </div>
@@ -383,6 +383,7 @@
       sp.position.set(-10.8, h, -2.5);
       rulerGroup.add(sp);
     });
+    rulerGroup.visible = false;
     scene.add(rulerGroup);
 
     // =========================================================================
@@ -401,7 +402,7 @@
         title: '2. 主尊 4.00 m 盛唐法相 · “东方蒙娜丽莎”',
         desc: '精准 1:1 比例复原盛唐丰腴典雅面相：弯眉如月、双目微垂俯视众生、鼻梁挺直丰润、嘴角微扬含笑、颈部三道纹清晰，头顶雕刻起伏流畅的水波纹高发髻与肉髻。',
         pos: [1.4, 13.7, -11.2], target: [0.0, 14.3, 0.6],
-        hotspot: [0.0, 14.8, 0.4], hotLabel: '4.00m 盛唐法相',
+        hotspot: [2.6, 15.2, 0.6], hotLabel: '4.00m 盛唐法相',
       },
       {
         label: '3. 45° 浮雕纵深',
@@ -649,7 +650,8 @@
     document.getElementById('btn-mode-orbit').onclick = () => setWalkMode(false);
     document.getElementById('btn-mode-walk').onclick = () => setWalkMode(true);
 
-    let showHotspots = true;
+    let showHotspots = false;
+    hotspotLayer.style.display = 'none';
     document.getElementById('btn-hotspots').onclick = (e) => {
       showHotspots = !showHotspots;
       hotspotLayer.style.display = showHotspots ? 'block' : 'none';
